@@ -1,6 +1,7 @@
-from fastapi import FastAPI, Request, Header 
+from fastapi import FastAPI, Request, Header, Response
 import logging
 from fastapi.middleware.cors import CORSMiddleware
+from typing import Dict
 
 app = FastAPI()
 
@@ -8,10 +9,9 @@ app = FastAPI()
 _LOGGER = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
 
-
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["*"],  # Replace with your frontend's origin in production
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -20,7 +20,7 @@ app.add_middleware(
 @app.get("/api/login_flow")
 async def login_flow(request: Request):
     """Fetch and log the x-auth-request-preferred-username header."""
-    header_name = "x-auth-request-preferred-username"
+    header_name = "X-Auth-Request-Preferred-Username"
 
     # Check if the header exists in the request
     if header_name in request.headers:
@@ -33,15 +33,24 @@ async def login_flow(request: Request):
         return {"error": "Header not found."}
 
 @app.post("/api/qr-code")
-async def process_qr_code(request: Request, x_auth_request_preferred_username: str = Header(None)): 
+async def process_qr_code(request: Request, response: Response): 
     """Handle QR code data sent from the frontend."""
     data = await request.json()
     qr_text = data.get("qrText")
     _LOGGER.info(f"Received QR code: {qr_text}")
 
-    # Access and log the header (if present)
-    if x_auth_request_preferred_username:
-        _LOGGER.info(f"x-auth-request-preferred-username: {x_auth_request_preferred_username}")
+    # Log all received request headers
+    _LOGGER.info("Received request headers:")
+    for header_name, header_value in request.headers.items():
+        _LOGGER.info(f"  {header_name}: {header_value}")
+
+    # Set and log response headers if needed
+    response.headers['Content-Type'] = 'application/json'
+    _LOGGER.info("Response headers set:")
+    for header_name, header_value in response.headers.items():
+        _LOGGER.info(f"  {header_name}: {header_value}")
 
     # Process the QR code data (e.g., store it in a database)
-    return {"message": "QR code received successfully"} 
+    # ... your QR code processing logic here ...
+
+    return {"message": "QR code received successfully"}
