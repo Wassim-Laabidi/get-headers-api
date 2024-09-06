@@ -1,11 +1,21 @@
 from fastapi import FastAPI, Request
 import logging
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
 
 # Logger setup
 _LOGGER = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],  # Allow all methods (or specify the ones you need)
+    allow_headers=["*"],  # Allow all headers (or specify the ones you need)
+)
 
 @app.get("/api/login_flow")
 async def login_flow(request: Request):
