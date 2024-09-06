@@ -20,7 +20,7 @@ app.add_middleware(
 @app.get("/api/login_flow")
 async def login_flow(request: Request):
     """Fetch and log the x-auth-request-preferred-username header."""
-    header_name = "X-Auth-Request-Preferred-Username"
+    header_name = "x-auth-request-preferred-username"
 
     # Check if the header exists in the request
     if header_name in request.headers:
@@ -39,18 +39,21 @@ async def process_qr_code(request: Request, response: Response):
     qr_text = data.get("qrText")
     _LOGGER.info(f"Received QR code: {qr_text}")
 
-    # Log all received request headers
+    # Log all received request headers 
     _LOGGER.info("Received request headers:")
     for header_name, header_value in request.headers.items():
         _LOGGER.info(f"  {header_name}: {header_value}")
 
-    # Set and log response headers if needed
-    response.headers['Content-Type'] = 'application/json'
-    _LOGGER.info("Response headers set:")
-    for header_name, header_value in response.headers.items():
-        _LOGGER.info(f"  {header_name}: {header_value}")
+    # --- Set custom response headers (if needed) ---
+    # Example:
+    # response.headers["X-Custom-Header"] = "Custom Value"
 
     # Process the QR code data (e.g., store it in a database)
     # ... your QR code processing logic here ...
 
-    return {"message": "QR code received successfully"}
+    # Log all received response headers (including custom headers you set)
+    _LOGGER.info("Response headers set:") 
+    for header_name, header_value in response.headers.items():
+        _LOGGER.info(f"  {header_name}: {header_value}")
+
+    return {"message": "QR code received successfully"} 
