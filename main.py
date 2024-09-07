@@ -1,7 +1,6 @@
-from fastapi import FastAPI, Request, Header, Response
+from fastapi import FastAPI, Request, Header, Response, Cookie, HTTPException
 import logging
 from fastapi.middleware.cors import CORSMiddleware
-from typing import Dict
 
 app = FastAPI()
 
@@ -24,3 +23,22 @@ async def login_flow(x_auth_request_user: str = Cookie(None)):
         return {"username": x_auth_request_user}
     else:
         raise HTTPException(status_code=400, detail="Cookie not found.")
+
+
+@app.post("/api/qr-code")
+async def process_qr_code(request: Request, response: Response): 
+    """Handle QR code data sent from the frontend."""
+    data = await request.json()
+    qr_text = data.get("qrText")
+    _LOGGER.info(f"Received QR code: {qr_text}")
+
+    # Log all received request headers 
+    _LOGGER.info("Received request headers:")
+    for header_name, header_value in request.headers.items():
+        _LOGGER.info(f"  {header_name}: {header_value}")
+
+    _LOGGER.info("Response headers set:") 
+    for header_name, header_value in response.headers.items():
+        _LOGGER.info(f"  {header_name}: {header_value}")
+
+    return {"message": "QR code received successfully"} 
