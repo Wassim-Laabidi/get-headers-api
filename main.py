@@ -15,6 +15,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+class HeaderData(BaseModel):
+    xAuthUser: str
+    xAuthUsername: str
+    xAuthToken: str
+
 @app.get("/api/login_flow")
 async def login_flow(x_auth_request_user: str = Cookie(None)):
     """Fetch and log the x-auth-request-preferred-username from cookie."""
@@ -32,7 +37,6 @@ async def process_qr_code(request: Request, response: Response):
     qr_text = data.get("qrText")
     _LOGGER.info(f"Received QR code: {qr_text}")
 
-    # Log all received request headers 
     _LOGGER.info("Received request headers:")
     for header_name, header_value in request.headers.items():
         _LOGGER.info(f"  {header_name}: {header_value}")
@@ -42,3 +46,11 @@ async def process_qr_code(request: Request, response: Response):
         _LOGGER.info(f"  {header_name}: {header_value}")
 
     return {"message": "QR code received successfully"} 
+
+@app.post("/api/store-headers")
+async def store_headers(data: HeaderData):
+    """Store OAuth2 headers sent from frontend."""
+    _LOGGER.info(f"Received OAuth2 Headers: {data}")
+    
+    # You can store or process the headers as needed
+    return {"message": "Headers received and processed"}
