@@ -17,6 +17,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.get("/api/headers")
+async def get_headers(request: Request, response: Response):
+    headers = dict(response.headers)
+    return {"headers": headers}
+
+    
 @app.get("/api/login_flow")
 async def login_flow(request: Request):
     """Fetch and log the x-auth-request-preferred-username header."""
