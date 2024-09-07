@@ -1,10 +1,20 @@
-from fastapi import FastAPI, Request, Cookie, HTTPException
+from fastapi import FastAPI, Request, Header, Response
 import logging
+from fastapi.middleware.cors import CORSMiddleware
+from typing import Dict
 
 app = FastAPI()
 
 _LOGGER = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/api/login_flow")
 async def login_flow(x_auth_request_user: str = Cookie(None)):
