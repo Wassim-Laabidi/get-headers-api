@@ -63,11 +63,10 @@ from flask_cors import CORS
 
 @app.route('/api/store-headers', methods=['POST'])
 def store_headers():
-    x-auth-request-preferred-username = request.cookies.get('x-auth-request-preferred-username')
-    x-auth-request-access-token = request.cookies.get('x-auth-request-access-token')
+    x_auth_request_preferred_username = request.cookies.get('x-auth-request-preferred-username')
+    x_auth_request_access_token = request.cookies.get('x-auth-request-access-token')
+
 
     print(f'x-auth-request-preferred-username: {x_auth_username}')
     print(f'x-auth-request-access-token: {x_auth_token}')
-    
-    
     return jsonify({'message': 'Headers stored successfully'})
