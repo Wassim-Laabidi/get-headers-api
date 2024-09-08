@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Request, Header, Response, Cookie, HTTPException
 import logging
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
 app = FastAPI()
 
